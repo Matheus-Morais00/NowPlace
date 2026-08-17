@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NowPlace</title>
+    <link rel="stylesheet" href="../style/style.css">
+</head>
+<body>
+    <div id="welcome-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="welcome-card">
+            <h2>Bem-vindo ao nowPlace</h2>
+            <p>Digite seu nome de usuário para continuar:</p>
+            <form id="welcome-form" onsubmit="submitUserName(event)">
+                <input type="text" id="user-name-input" class="welcome-input" placeholder="Seu nome..." required maxlength="30" autofocus>
+                <button type="submit" class="btn-welcome">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container">
+        
+        <header class="app-header" id="header-explore">
+            <div class="header-left">
+                <button class="header-icon" id="btn-menu">☰</button>
+            </div>
+            <h1 class="header-title">nowPlace</h1>
+            <div class="header-right">
+                <button class="header-icon" id="btn-user-top" onclick="navigateTo('profile')">
+                    <span id="top-user-name">Perfil</span>
+                </button>
+            </div>
+        </header>
+
+        
+        <header class="app-header" id="header-profile" style="display: none;">
+            <div class="header-left">
+                <button class="header-icon" onclick="navigateTo('explore')">←</button>
+            </div>
+            <h1 class="header-title">Meu Perfil</h1>
+            <div class="header-right">
+                <button class="header-icon" onclick="changeNamePrompt()">Mudar Nome</button>
+            </div>
+        </header>
+
+       
+        <main class="app-main">
+            
+            <div id="page-explore" class="page-content">
+                <div class="tabs-container">
+                    <button class="tab-button active" id="tab-discover" onclick="switchTab('discover')">
+                        Discover
+                    </button>
+                    <button class="tab-button" id="tab-following" onclick="switchTab('following')">
+                        Following
+                    </button>
+                </div>
+
+                <div id="tab-discover-content" class="tab-content active">
+                    <div id="feed-container" class="feed-container">
+                        <div class="empty-state">
+                            <p>Faça seu primeiro Now para ver os de outras pessoas!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-following-content" class="tab-content">
+                    <div class="empty-state">
+                        <p>Siga amigos para ver seus Nows aqui!</p>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="page-profile" class="page-content" style="display: none;">
+                <div class="profile-container">
+                    <div class="profile-header-card">
+                        <div class="profile-avatar">👤</div>
+                        <h2 class="profile-username" id="profile-username">Usuário</h2>
+                        <p class="profile-handle" id="profile-handle">@usuario</p>
+                        <button class="btn-change-name" onclick="changeNamePrompt()">Editar Nome</button>
+
+                        <div class="profile-stats">
+                            <div class="stat">
+                                <span class="stat-value" id="stat-posts">0</span>
+                                <span class="stat-label">Nows</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">0</span>
+                                <span class="stat-label">Seguidores</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">0</span>
+                                <span class="stat-label">Seguindo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-tabs">
+                        <button class="profile-tab active" id="ptab-grid" onclick="switchProfileTab('grid')">Fotos</button>
+                        <button class="profile-tab" id="ptab-map" onclick="switchProfileTab('map')">Mapa</button>
+                    </div>
+
+                    <div id="profile-grid-content">
+                        <div id="profile-photos-grid" class="profile-photos-grid"></div>
+                        <div class="empty-state" id="profile-empty" style="display: none;">
+                            <p>Seus Nows aparecerão aqui!</p>
+                        </div>
+                    </div>
+
+                    <div id="profile-map-content" style="display: none;">
+                        <div class="empty-state">
+                            <p>Mapa de localizações em breve.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        
+        <nav class="bottom-nav">
+            <button class="nav-button active" id="nav-explore" onclick="navigateTo('explore')">
+                <span class="nav-icon">◇</span>
+                <span class="nav-label">Explore</span>
+            </button>
+            <button class="nav-button center" id="nav-create" onclick="openCreateModal()">
+                <span class="nav-icon create-icon">+</span>
+                <span class="nav-label">Criar</span>
+            </button>
+            <button class="nav-button" id="nav-profile" onclick="navigateTo('profile')">
+                <span class="nav-icon">⊙</span>
+                <span class="nav-label">Perfil</span>
+            </button>
+        </nav>
+    </div>
+
+    <div id="create-modal" class="modal" style="display: none;">
+        <div class="modal-overlay" onclick="closeCreateModal()"></div>
+        <div class="create-modal-content">
+            <div class="create-modal-header">
+                <h2>Crie seu Now</h2>
+                <button class="btn-close-modal" onclick="closeCreateModal()">✕</button>
+            </div>
+
+            <div class="location-badge">
+                <span id="location-display">Obtendo localização...</span>
+                <button type="button" class="btn-edit-loc" onclick="editLocationPrompt()">Alterar</button>
+            </div>
+
+            <div class="create-photo-section">
+                <div class="create-photo-placeholder" id="placeholder-env">
+                    <video id="environment-video" class="camera-video" playsinline></video>
+                    <canvas id="environment-canvas" style="display: none;"></canvas>
+                    <img id="environment-photo" class="captured-photo" style="display: none;" />
+                    <button class="btn-capture-large" id="btn-capture-env" onclick="autoCaptureBothPhotos()">
+                        Tirar Foto (Automático)
+                    </button>
+                    <div id="env-preview" class="capture-check" style="display: none;">✓ Ambiente</div>
+                </div>
+
+                <div class="create-photo-placeholder" id="placeholder-selfie">
+                    <video id="selfie-video" class="camera-video" playsinline></video>
+                    <canvas id="selfie-canvas" style="display: none;"></canvas>
+                    <img id="selfie-photo" class="captured-photo" style="display: none;" />
+                    <div id="selfie-preview" class="capture-check" style="display: none;">✓ Selfie</div>
+                </div>
+            </div>
+
+            <div class="create-caption-section">
+                <input type="text" id="post-caption" class="caption-input" placeholder="Adicione um comentário ou legenda..." maxlength="100">
+            </div>
+
+            <div class="create-modal-actions">
+                <button class="btn-publish" id="btn-post" onclick="publishNow()" disabled>
+                    Publicar Now
+                </button>
+                <button class="btn-cancel-modal" onclick="closeCreateModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="photo-viewer-modal" class="modal" style="display: none;">
+        <div class="modal-overlay" onclick="closePhotoViewer()"></div>
+        <div class="photo-viewer-content">
+            <button class="photo-viewer-close" onclick="closePhotoViewer()">✕</button>
+            <div class="photo-viewer-images">
+                <img id="viewer-env-photo" class="viewer-photo" src="" alt="Ambiente">
+                <div class="viewer-selfie-corner">
+                    <img id="viewer-selfie-photo" src="" alt="Selfie">
+                </div>
+            </div>
+            <div class="photo-viewer-info">
+                <p id="viewer-caption" class="viewer-caption"></p>
+                <p id="viewer-date" class="viewer-date"></p>
+                <p id="viewer-location" class="viewer-location"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>
